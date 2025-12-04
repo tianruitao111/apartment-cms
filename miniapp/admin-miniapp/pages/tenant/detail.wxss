@@ -1,0 +1,511 @@
+.tenant-detail-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  position: relative;
+}
+
+/* 页面头部 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 0 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-icon {
+  font-size: 20px;
+  color: #333;
+}
+
+.page-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #333;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-button {
+  background-color: #1989fa;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+}
+
+.loading-text {
+  color: #999;
+  font-size: 14px;
+}
+
+.error-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  gap: 16px;
+}
+
+.error-text {
+  color: #ff4d4f;
+  font-size: 14px;
+}
+
+/* 内容区域 */
+.content {
+  padding-bottom: 70px;
+}
+
+/* 信息卡片 */
+.info-card {
+  background-color: #fff;
+  padding: 20px;
+  margin-bottom: 10px;
+}
+
+.avatar-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.avatar-container {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 16px;
+  background-color: #f5f5f5;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e6f7ff;
+  color: #1890ff;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.name-section {
+  flex: 1;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.tenant-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-right: 10px;
+}
+
+.status-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.status-badge.active {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.status-badge.inactive {
+  background-color: #f5f5f5;
+  color: #999;
+}
+
+.phone-number {
+  font-size: 16px;
+  color: #666;
+}
+
+.contact-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  font-size: 16px;
+  color: #1890ff;
+}
+
+.contact-icon {
+  font-size: 20px;
+}
+
+/* 房源卡片 */
+.property-card {
+  background-color: #fff;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+.card-header {
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.property-info {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  position: relative;
+}
+
+.property-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.property-address {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.arrow-icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: #ccc;
+  font-size: 18px;
+}
+
+/* 标签页容器 */
+.tabs-container {
+  background-color: #fff;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #e5e5e5;
+  background-color: #fff;
+  position: sticky;
+  top: 44px;
+  z-index: 5;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0;
+  font-size: 14px;
+  color: #666;
+  border-bottom: 2px solid transparent;
+}
+
+.tab.active {
+  color: #1890ff;
+  border-bottom-color: #1890ff;
+  font-weight: 500;
+}
+
+/* 标签内容 */
+.tab-content {
+  padding: 16px;
+  min-height: 300px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.info-label {
+  font-size: 14px;
+  color: #999;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+  flex: 1;
+  margin-left: 20px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 20px 0 12px 0;
+}
+
+.emergency-contact {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.notes {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  padding: 12px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  min-height: 60px;
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+  padding: 40px 0;
+}
+
+/* 合同列表 */
+.contract-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contract-item {
+  padding: 16px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.contract-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.contract-number {
+  font-size: 14px;
+  color: #666;
+}
+
+.contract-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.contract-status.active {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.contract-status.expired {
+  background-color: #fff7e6;
+  color: #fa8c16;
+}
+
+.contract-status.terminated {
+  background-color: #fff1f0;
+  color: #ff4d4f;
+}
+
+/* 维修记录列表 */
+.maintenance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.maintenance-item {
+  padding: 16px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.maintenance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.maintenance-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+  flex: 1;
+  margin-right: 10px;
+}
+
+.maintenance-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.maintenance-status.pending {
+  background-color: #fffbe6;
+  color: #faad14;
+}
+
+.maintenance-status.processing {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.maintenance-status.completed {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.maintenance-status.cancelled {
+  background-color: #f5f5f5;
+  color: #999;
+}
+
+.apply-time {
+  font-size: 12px;
+  color: #999;
+  margin-top: 8px;
+  display: block;
+}
+
+/* 账单列表 */
+.bill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bill-item {
+  padding: 16px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.bill-type {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+}
+
+.bill-amount {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.bill-number {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.bill-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.due-date {
+  font-size: 12px;
+  color: #999;
+}
+
+.bill-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.bill-status.unpaid {
+  background-color: #fff1f0;
+  color: #ff4d4f;
+}
+
+.bill-status.paid {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.bill-status.overdue {
+  background-color: #fff1f0;
+  color: #ff4d4f;
+}
+
+/* 底部操作按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 10px 16px;
+  border-top: 1px solid #e5e5e5;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.status-button {
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  font-size: 16px;
+  background-color: #ff4d4f;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+}

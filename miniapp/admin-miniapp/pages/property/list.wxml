@@ -1,0 +1,99 @@
+<!-- pages/property/list.wxml -->
+<view class="property-list-container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrapper">
+      <image class="search-icon" src="../../images/search.png"></image>
+      <input 
+        class="search-input" 
+        placeholder="搜索房源名称或地址" 
+        value="{{filters.search}}"
+        bindinput="onSearch"
+        confirm-type="search"
+      />
+    </view>
+    <button class="filter-btn" type="default" bindtap="openFilter">筛选</button>
+  </view>
+
+  <!-- 房源列表 -->
+  <view class="property-list">
+    <block wx:if="{{properties.length > 0}}">
+      <view class="property-item" wx:for="{{properties}}" wx:key="id" bindtap="viewPropertyDetail" data-id="{{item.id}}">
+        <view class="property-header">
+          <view class="property-name">{{item.name}}</view>
+          <view class="property-status" data-status="{{item.status}}">
+            {{item.status === 'available' ? '空闲' : 
+              item.status === 'rented' ? '已出租' : 
+              item.status === 'maintenance' ? '维护中' : '待装修'}}
+          </view>
+        </view>
+        <view class="property-address">{{item.address}}</view>
+        <view class="property-info">
+          <view class="info-item">
+            <text class="info-label">房间数：</text>
+            <text class="info-value">{{item.roomCount}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">租客数：</text>
+            <text class="info-value">{{item.tenantCount}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">创建时间：</text>
+            <text class="info-value">{{item.createTime}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:else>
+      <image class="empty-icon" src="../../images/empty.png"></image>
+      <view class="empty-text">暂无房源数据</view>
+      <button class="add-btn" type="primary" bindtap="addProperty">添加房源</button>
+    </view>
+    
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{properties.length > 0}}">
+      <text wx:if="{{!loading}}">{{hasMore ? '上拉加载更多' : '没有更多数据了'}}</text>
+      <text wx:else>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 添加房源按钮 -->
+  <view class="add-button-container" wx:if="{{properties.length > 0}}">
+    <button class="add-button" type="primary" bindtap="addProperty">
+      <image class="add-icon" src="../../images/add-white.png"></image>
+      新增房源
+    </button>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <view class="filter-header">
+      <text class="filter-title">筛选</text>
+      <view class="close-btn" bindtap="closeFilter">×</view>
+    </view>
+    
+    <view class="filter-section">
+      <view class="filter-label">状态</view>
+      <view class="filter-options">
+        <view 
+          class="filter-option {{filters.status === item.value ? 'active' : ''}}" 
+          wx:for="{{statusOptions}}" 
+          wx:key="value"
+          bindtap="selectStatus"
+          data-value="{{item.value}}"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+    
+    <view class="filter-actions">
+      <button class="reset-btn" type="default" bindtap="resetFilters">重置</button>
+    </view>
+  </view>
+
+  <!-- 遮罩层 -->
+  <view class="overlay" wx:if="{{showFilter}}" bindtap="closeFilter"></view>
+</view>

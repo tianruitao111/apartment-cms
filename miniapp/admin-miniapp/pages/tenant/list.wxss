@@ -1,0 +1,260 @@
+.tenant-list-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 页面头部 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.add-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #1989fa;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 6px 12px;
+  min-width: 80px;
+}
+
+.add-icon {
+  font-size: 16px;
+}
+
+/* 搜索栏 */
+.search-filter-bar {
+  padding: 12px 16px;
+  background-color: #fff;
+  margin-top: 10px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background-color: #f5f5f5;
+  border-radius: 20px;
+  padding: 0 16px;
+  height: 36px;
+}
+
+.search-icon {
+  color: #999;
+  margin-right: 8px;
+}
+
+.search-input {
+  flex: 1;
+  height: 100%;
+  font-size: 14px;
+  color: #333;
+}
+
+.clear-icon {
+  color: #999;
+  font-size: 18px;
+  padding: 0 4px;
+}
+
+/* 状态筛选标签 */
+.status-filters {
+  display: flex;
+  padding: 12px 16px;
+  background-color: #fff;
+  margin-top: 10px;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.filter-tag {
+  padding: 6px 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  font-size: 14px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.filter-tag.active {
+  background-color: #1989fa;
+  color: #fff;
+  border-color: #1989fa;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  background-color: #fff;
+}
+
+.loading-text {
+  color: #999;
+  font-size: 14px;
+}
+
+/* 空状态 */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+  background-color: #fff;
+  margin-top: 10px;
+}
+
+.empty-text {
+  margin: 16px 0;
+  color: #999;
+  font-size: 14px;
+}
+
+/* 列表内容 */
+.list-content {
+  background-color: #fff;
+  margin-top: 10px;
+}
+
+.tenant-item {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+}
+
+.tenant-info {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.avatar-container {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 12px;
+  background-color: #f5f5f5;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e6f7ff;
+  color: #1890ff;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.basic-info {
+  flex: 1;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tenant-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  margin-right: 8px;
+}
+
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.status-badge.active {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.status-badge.inactive {
+  background-color: #f5f5f5;
+  color: #999;
+}
+
+.phone-number {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.join-date {
+  display: block;
+  font-size: 12px;
+  color: #999;
+}
+
+.property-info {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #f0f0f0;
+  width: 100%;
+}
+
+.property-label {
+  font-size: 12px;
+  color: #999;
+  margin-right: 4px;
+}
+
+.property-name {
+  font-size: 12px;
+  color: #666;
+}
+
+.arrow-icon {
+  color: #ccc;
+  font-size: 18px;
+  margin-left: 10px;
+}
+
+/* 加载更多和没有更多提示 */
+.load-more, .no-more {
+  padding: 16px;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+  background-color: #fff;
+}
+
+.no-more {
+  border-top: 1px solid #f0f0f0;
+}

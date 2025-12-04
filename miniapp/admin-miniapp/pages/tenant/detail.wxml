@@ -1,0 +1,241 @@
+<view class="tenant-detail-container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="back-button" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="page-title">租客详情</text>
+    <view class="header-actions">
+      <button type="primary" size="mini" bindtap="editTenant" class="edit-button">
+        编辑
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 租客详情内容 -->
+  <view wx:elif="{{!loading && tenant}}" class="content">
+    <!-- 租客基本信息卡片 -->
+    <view class="info-card">
+      <!-- 租客头像和姓名 -->
+      <view class="avatar-section">
+        <view class="avatar-container">
+          <image 
+            wx:if="{{tenant.avatar}}" 
+            src="{{tenant.avatar}}" 
+            mode="aspectFill" 
+            class="avatar"
+          />
+          <view wx:else class="avatar-placeholder">
+            {{tenant.name.charAt(0)}}
+          </view>
+        </view>
+        <view class="name-section">
+          <view class="name-row">
+            <text class="tenant-name">{{tenant.name}}</text>
+            <view class="status-badge {{tenant.status}}">
+              {{tenant.status === 'active' ? '活跃' : '非活跃'}}
+            </view>
+          </view>
+          <text class="phone-number">{{tenant.phone}}</text>
+        </view>
+      </view>
+
+      <!-- 联系方式按钮 -->
+      <view class="contact-button" bindtap="contactTenant">
+        <text class="contact-icon">📞</text>
+        <text>联系租客</text>
+      </view>
+    </view>
+
+    <!-- 当前租住房源 -->
+    <view class="property-card" wx:if="{{tenant.currentProperty}}">
+      <view class="card-header">
+        <text class="card-title">当前租住房源</text>
+      </view>
+      <view class="property-info" data-id="{{tenant.currentProperty.id}}" bindtap="viewProperty">
+        <text class="property-name">{{tenant.currentProperty.name}}</text>
+        <text class="property-address">{{tenant.currentProperty.address}}</text>
+        <text class="arrow-icon">→</text>
+      </view>
+    </view>
+
+    <!-- 详情标签页 -->
+    <view class="tabs-container">
+      <view class="tabs">
+        <view 
+          class="tab {{activeTab === 'info' ? 'active' : ''}}" 
+          data-tab="info"
+          bindtap="switchTab"
+        >
+          基本信息
+        </view>
+        <view 
+          class="tab {{activeTab === 'contracts' ? 'active' : ''}}" 
+          data-tab="contracts"
+          bindtap="switchTab"
+        >
+          合同记录
+        </view>
+        <view 
+          class="tab {{activeTab === 'maintenance' ? 'active' : ''}}" 
+          data-tab="maintenance"
+          bindtap="switchTab"
+        >
+          维修记录
+        </view>
+        <view 
+          class="tab {{activeTab === 'bills' ? 'active' : ''}}" 
+          data-tab="bills"
+          bindtap="switchTab"
+        >
+          账单记录
+        </view>
+      </view>
+
+      <!-- 基本信息内容 -->
+      <view wx:if="{{activeTab === 'info'}}" class="tab-content">
+        <view class="info-item">
+          <text class="info-label">身份证号</text>
+          <text class="info-value">{{tenant.idCard || '未填写'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">性别</text>
+          <text class="info-value">
+            {{tenant.gender === 'male' ? '男' : tenant.gender === 'female' ? '女' : '未填写'}}
+          </text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">出生日期</text>
+          <text class="info-value">{{tenant.birthday || '未填写'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">加入时间</text>
+          <text class="info-value">{{tenant.joinDate}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">最后登录</text>
+          <text class="info-value">{{tenant.lastLogin || '从未登录'}}</text>
+        </view>
+
+        <!-- 紧急联系人 -->
+        <view class="section-title">紧急联系人</view>
+        <view wx:if="{{tenant.emergencyContact}}" class="emergency-contact">
+          <view class="info-item">
+            <text class="info-label">姓名</text>
+            <text class="info-value">{{tenant.emergencyContact.name}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">关系</text>
+            <text class="info-value">{{tenant.emergencyContact.relation}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">联系方式</text>
+            <text class="info-value">{{tenant.emergencyContact.phone}}</text>
+          </view>
+        </view>
+        <view wx:else class="no-data">未设置紧急联系人</view>
+
+        <!-- 备注信息 -->
+        <view class="section-title">备注</view>
+        <view class="notes">{{tenant.notes || '暂无备注'}}</view>
+      </view>
+
+      <!-- 合同记录内容 -->
+      <view wx:if="{{activeTab === 'contracts'}}" class="tab-content">
+        <view wx:if="{{tenant.contracts && tenant.contracts.length > 0}}" class="contract-list">
+          <view 
+            wx:for="{{tenant.contracts}}" 
+            wx:key="id" 
+            class="contract-item" 
+            data-id="{{item.id}}"
+            bindtap="viewContract"
+          >
+            <view class="contract-header">
+              <text class="contract-number">合同号: {{item.contractNumber}}</text>
+              <view class="contract-status {{item.status}}">
+                {{item.status === 'active' ? '进行中' : item.status === 'expired' ? '已到期' : '已终止'}}
+              </view>
+            </view>
+            <text class="property-name">房源: {{item.propertyName}}</text>
+            <text class="rent-info">租金: ¥{{item.rent}}/月 | 押金: ¥{{item.deposit}}</text>
+            <text class="date-info">租期: {{item.startDate}} 至 {{item.endDate}}</text>
+          </view>
+        </view>
+        <view wx:else class="no-data">暂无合同记录</view>
+      </view>
+
+      <!-- 维修记录内容 -->
+      <view wx:if="{{activeTab === 'maintenance'}}" class="tab-content">
+        <view wx:if="{{tenant.maintenanceRecords && tenant.maintenanceRecords.length > 0}}" class="maintenance-list">
+          <view 
+            wx:for="{{tenant.maintenanceRecords}}" 
+            wx:key="id" 
+            class="maintenance-item" 
+            data-id="{{item.id}}"
+            bindtap="viewMaintenance"
+          >
+            <view class="maintenance-header">
+              <text class="maintenance-title">{{item.title}}</text>
+              <view class="maintenance-status {{item.status}}">
+                {{getStatusText(item.status)}}
+              </view>
+            </view>
+            <text class="property-name">房源: {{item.propertyName}}</text>
+            <text class="apply-time">申请时间: {{item.applyTime}}</text>
+          </view>
+        </view>
+        <view wx:else class="no-data">暂无维修记录</view>
+      </view>
+
+      <!-- 账单记录内容 -->
+      <view wx:if="{{activeTab === 'bills'}}" class="tab-content">
+        <view wx:if="{{tenant.billHistory && tenant.billHistory.length > 0}}" class="bill-list">
+          <view 
+            wx:for="{{tenant.billHistory}}" 
+            wx:key="id" 
+            class="bill-item" 
+            data-id="{{item.id}}"
+            bindtap="viewBill"
+          >
+            <view class="bill-header">
+              <text class="bill-type">{{item.type}}</text>
+              <text class="bill-amount" style="color: {{item.status === 'unpaid' || item.status === 'overdue' ? '#ff4d4f' : '#1890ff'}};">
+                {{item.status === 'paid' ? '已支付' : '¥'}}{{item.amount}}
+              </text>
+            </view>
+            <text class="bill-number">账单号: {{item.billNumber}}</text>
+            <view class="bill-footer">
+              <text class="due-date">到期日: {{item.dueDate}}</text>
+              <view class="bill-status {{item.status}}">
+                {{item.status === 'unpaid' ? '未支付' : item.status === 'paid' ? '已支付' : '已逾期'}}
+              </view>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="no-data">暂无账单记录</view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="bottom-actions">
+      <button 
+        type="warn" 
+        class="status-button" 
+        bindtap="changeTenantStatus"
+      >
+        {{tenant.status === 'active' ? '标记为非活跃' : '标记为活跃'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载失败 -->
+  <view wx:if="{{!loading && !tenant}}" class="error-container">
+    <text class="error-text">加载失败，请重试</text>
+    <button type="primary" size="mini" bindtap="loadTenantDetail">重新加载</button>
+  </view>
+</view>

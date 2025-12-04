@@ -1,0 +1,182 @@
+<view class="bill-list-container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="back-button" bindtap="navigateBack">
+      <text class="back-icon">←</text>
+    </view>
+    <view class="page-title">账单管理</view>
+    <view class="header-actions">
+      <view class="batch-btn" bindtap="batchOperation">批量</view>
+      <view class="add-btn" bindtap="addBill">新增</view>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="statistics-card">
+    <view class="stat-item">
+      <view class="stat-value">¥{{totalAmount.unpaid}}</view>
+      <view class="stat-label">待收金额</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-value">¥{{totalAmount.paid}}</view>
+      <view class="stat-label">已收金额</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-value">¥{{totalAmount.total}}</view>
+      <view class="stat-label">总计金额</view>
+    </view>
+  </view>
+
+  <!-- 搜索和筛选 -->
+  <view class="search-filter-section">
+    <!-- 搜索框 -->
+    <view class="search-bar">
+      <view class="search-icon">🔍</view>
+      <input
+        class="search-input"
+        placeholder="搜索账单编号、租客姓名或房源名称"
+        value="{{searchQuery}}"
+        bindinput="onSearch"
+        bindconfirm="onSearch"
+      />
+      <view wx:if="searchQuery" class="clear-btn" bindtap="onClearSearch">✕</view>
+    </view>
+
+    <!-- 状态筛选 -->
+    <view class="filter-section">
+      <view class="filter-title">状态</view>
+      <view class="filter-options">
+        <view 
+          class="filter-option {{statusFilter === 'all' ? 'active' : ''}}"
+          data-status="all"
+          bindtap="onStatusFilter"
+        >
+          全部
+        </view>
+        <view 
+          class="filter-option {{statusFilter === 'unpaid' ? 'active' : ''}}"
+          data-status="unpaid"
+          bindtap="onStatusFilter"
+        >
+          未支付
+        </view>
+        <view 
+          class="filter-option {{statusFilter === 'paid' ? 'active' : ''}}"
+          data-status="paid"
+          bindtap="onStatusFilter"
+        >
+          已支付
+        </view>
+        <view 
+          class="filter-option {{statusFilter === 'overdue' ? 'active' : ''}}"
+          data-status="overdue"
+          bindtap="onStatusFilter"
+        >
+          已逾期
+        </view>
+      </view>
+    </view>
+
+    <!-- 类型筛选 -->
+    <view class="filter-section">
+      <view class="filter-title">类型</view>
+      <view class="filter-options">
+        <view 
+          class="filter-option {{typeFilter === 'all' ? 'active' : ''}}"
+          data-type="all"
+          bindtap="onTypeFilter"
+        >
+          全部
+        </view>
+        <view 
+          class="filter-option {{typeFilter === 'rent' ? 'active' : ''}}"
+          data-type="rent"
+          bindtap="onTypeFilter"
+        >
+          租金
+        </view>
+        <view 
+          class="filter-option {{typeFilter === 'water' ? 'active' : ''}}"
+          data-type="water"
+          bindtap="onTypeFilter"
+        >
+          水费
+        </view>
+        <view 
+          class="filter-option {{typeFilter === 'electricity' ? 'active' : ''}}"
+          data-type="electricity"
+          bindtap="onTypeFilter"
+        >
+          电费
+        </view>
+        <view 
+          class="filter-option {{typeFilter === 'other' ? 'active' : ''}}"
+          data-type="other"
+          bindtap="onTypeFilter"
+        >
+          其他
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账单列表 -->
+  <view class="bill-list">
+    <!-- 空状态 -->
+    <view wx:if="!loading && bills.length === 0" class="empty-state">
+      <view class="empty-icon">📄</view>
+      <view class="empty-text">暂无账单数据</view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="loading && bills.length === 0" class="loading-state">
+      <view class="loading-icon"></view>
+      <view class="loading-text">加载中...</view>
+    </view>
+
+    <!-- 列表项 -->
+    <view wx:for="{{bills}}" wx:key="id" class="bill-item" bindtap="viewBillDetail" data-id="{{item.id}}">
+      <view class="bill-header">
+        <view class="bill-number">{{item.billNumber}}</view>
+        <view class="bill-status {{item.status}}">
+          {{getStatusText(item.status)}}
+        </view>
+      </view>
+      
+      <view class="bill-content">
+        <view class="bill-info">
+          <view class="info-label">租客</view>
+          <view class="info-value">{{item.tenantName}} ({{item.tenantPhone}})</view>
+        </view>
+        <view class="bill-info">
+          <view class="info-label">房源</view>
+          <view class="info-value">{{item.propertyName}}</view>
+        </view>
+        <view class="bill-info">
+          <view class="info-label">类型</view>
+          <view class="info-value">{{getTypeText(item.type)}}</view>
+        </view>
+        <view class="bill-info">
+          <view class="info-label">到期日</view>
+          <view class="info-value">{{item.dueDate}}</view>
+        </view>
+      </view>
+      
+      <view class="bill-footer">
+        <view class="bill-amount">¥{{item.amount.toFixed(2)}}</view>
+        <view class="arrow-icon">→</view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view wx:if="loading && bills.length > 0" class="loading-more">
+      <view class="loading-icon"></view>
+      <view class="loading-text">加载中...</view>
+    </view>
+    <view wx:if="!hasMore && bills.length > 0" class="no-more">
+      已加载全部
+    </view>
+  </view>
+</view>

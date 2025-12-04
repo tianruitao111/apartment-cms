@@ -1,0 +1,205 @@
+<view class="property-detail-container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:elif="{{propertyDetail}}">
+    <!-- 返回按钮 -->
+    <view class="back-button" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+
+    <!-- 房源图片轮播 -->
+    <view class="image-carousel" wx:if="{{propertyDetail.images.length > 0}}">
+      <swiper 
+        indicator-dots 
+        autoplay 
+        circular 
+        interval="5000" 
+        duration="300"
+        bindchange="onImageChange"
+      >
+        <block wx:for="{{propertyDetail.images}}" wx:key="index">
+          <swiper-item>
+            <view class="image-item" bindtap="viewImage" data-index="{{index}}">
+              <image src="{{item}}" mode="aspectFill" class="property-image"/>
+            </view>
+          </swiper-item>
+        </block>
+      </swiper>
+    </view>
+
+    <!-- 房源基本信息 -->
+    <view class="property-header">
+      <view class="name-row">
+        <text class="property-name">{{propertyDetail.name}}</text>
+        <view class="status-badge" wx:if="{{propertyDetail.status}}">
+          <text class="status-text">{{getStatusText(propertyDetail.status)}}</text>
+        </view>
+      </view>
+      <text class="property-address">{{propertyDetail.address}}</text>
+      <view class="price-row">
+        <text class="price-label">租金：</text>
+        <text class="rental-price">¥{{propertyDetail.rentalPrice}}/月</text>
+        <text class="deposit">押{{getDepositText(propertyDetail.deposit, propertyDetail.rentalPrice)}}</text>
+      </view>
+    </view>
+
+    <!-- 标签切换 -->
+    <view class="tabs">
+      <view 
+        class="tab {{activeTab === 'info' ? 'active' : ''}}" 
+        data-tab="info" 
+        bindtap="switchTab"
+      >
+        基本信息
+      </view>
+      <view 
+        class="tab {{activeTab === 'contract' ? 'active' : ''}}" 
+        data-tab="contract" 
+        bindtap="switchTab"
+      >
+        合同信息
+      </view>
+      <view 
+        class="tab {{activeTab === 'maintenance' ? 'active' : ''}}" 
+        data-tab="maintenance" 
+        bindtap="switchTab"
+      >
+        维修记录
+      </view>
+    </view>
+
+    <!-- 基本信息标签页 -->
+    <view class="tab-content" wx:if="{{activeTab === 'info'}}">
+      <view class="info-section">
+        <view class="info-row">
+          <text class="info-label">房源类型：</text>
+          <text class="info-value">{{propertyDetail.propertyType || '-'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">面积：</text>
+          <text class="info-value">{{propertyDetail.area || 0}}㎡</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">楼层：</text>
+          <text class="info-value">{{propertyDetail.floor || 0}}/{{propertyDetail.totalFloors || 0}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">房间数：</text>
+          <text class="info-value">{{propertyDetail.roomCount || 0}}间</text>
+        </view>
+      </view>
+
+      <!-- 设施列表 -->
+      <view class="facilities-section" wx:if="{{propertyDetail.facilities && propertyDetail.facilities.length > 0}}">
+        <text class="section-title">配套设施</text>
+        <view class="facilities-list">
+          <view class="facility-item" wx:for="{{propertyDetail.facilities}}" wx:key="index">
+            <text class="facility-name">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 房源描述 -->
+      <view class="description-section" wx:if="{{propertyDetail.description}}">
+        <text class="section-title">房源描述</text>
+        <text class="description-text">{{propertyDetail.description}}</text>
+      </view>
+
+      <!-- 当前租客信息 -->
+      <view class="tenant-section" wx:if="{{propertyDetail.currentTenant}}">
+        <text class="section-title">当前租客</text>
+        <view class="tenant-info" bindtap="viewTenantDetail" data-id="{{propertyDetail.currentTenant.id}}">
+          <text class="tenant-name">{{propertyDetail.currentTenant.name}}</text>
+          <view class="tenant-actions">
+            <view class="phone-button" bindtap="makePhoneCall" data-phone="{{propertyDetail.currentTenant.phone}}">
+              <text class="phone-icon">📞</text>
+            </view>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空租客提示 -->
+      <view class="no-tenant" wx:if="{{!propertyDetail.currentTenant && propertyDetail.status === 'rented'}}">
+        <text>暂无租客信息</text>
+      </view>
+    </view>
+
+    <!-- 合同信息标签页 -->
+    <view class="tab-content" wx:if="{{activeTab === 'contract'}}">
+      <view wx:if="{{propertyDetail.contractInfo}}">
+        <view class="contract-card">
+          <view class="contract-header">
+            <text class="contract-title">当前合同</text>
+            <view class="contract-status">{{propertyDetail.contractInfo.status}}</view>
+          </view>
+          <view class="contract-body">
+            <view class="contract-info">
+              <text class="info-label">合同编号：</text>
+              <text class="info-value">{{propertyDetail.contractInfo.id}}</text>
+            </view>
+            <view class="contract-info">
+              <text class="info-label">起止日期：</text>
+              <text class="info-value">{{formatDate(propertyDetail.contractInfo.startDate)}} 至 {{formatDate(propertyDetail.contractInfo.endDate)}}</text>
+            </view>
+          </view>
+          <view class="contract-footer">
+            <button 
+              class="view-contract-btn" 
+              bindtap="viewContractDetail" 
+              data-id="{{propertyDetail.contractInfo.id}}"
+            >
+              查看详情
+            </button>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-state">
+        <text class="empty-text">暂无合同信息</text>
+        <button class="add-btn" bindtap="addContract">新增合同</button>
+      </view>
+    </view>
+
+    <!-- 维修记录标签页 -->
+    <view class="tab-content" wx:if="{{activeTab === 'maintenance'}}">
+      <view wx:if="{{propertyDetail.maintenanceRecords && propertyDetail.maintenanceRecords.length > 0}}">
+        <view class="maintenance-list">
+          <view class="maintenance-item" wx:for="{{propertyDetail.maintenanceRecords}}" wx:key="item.id">
+            <view class="maintenance-header">
+              <text class="maintenance-title">{{item.title}}</text>
+              <view class="maintenance-status">{{item.status}}</view>
+            </view>
+            <text class="maintenance-time">{{formatDate(item.createTime)}}</text>
+            <button 
+              class="view-maintenance-btn" 
+              bindtap="viewMaintenanceDetail" 
+              data-id="{{item.id}}"
+            >
+              查看详情
+            </button>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-state">
+        <text class="empty-text">暂无维修记录</text>
+        <button class="add-btn" bindtap="addMaintenance">新增维修</button>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-actions">
+      <button class="edit-button" type="primary" bindtap="editProperty">
+        编辑房源
+      </button>
+    </view>
+  </block>
+
+  <!-- 错误状态 -->
+  <view wx:else class="error-container">
+    <text class="error-text">加载失败，请重试</text>
+    <button class="retry-button" bindtap="onRetry">重试</button>
+  </view>
+</view>

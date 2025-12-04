@@ -1,0 +1,30 @@
+{
+  "name": "apartment-manager-admin-miniapp",
+  "version": "1.0.0",
+  "description": "公寓管家管理端小程序",
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "lint": "eslint . --ext .ts"
+  },
+  "dependencies": {
+    "@vant/weapp": "^1.12.14"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^8.57.1",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "keywords": [
+    "apartment",
+    "management",
+    "admin",
+    "miniapp"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

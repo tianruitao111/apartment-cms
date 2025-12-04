@@ -1,0 +1,570 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Multi-tenant SaaS Model
+model Merchant {
+  id                String         @id @default(cuid())
+  name              String         
+  plan              Plan           @default(BASIC)
+  expiryDate        DateTime       
+  propertyLimit      Int            @default(10)
+  propertyCount      Int            @default(0)
+  features          Json           @default("{}")
+  status            MerchantStatus @default(ACTIVE)
+  createdAt         DateTime       @default(now()) 
+  updatedAt         DateTime       @updatedAt 
+
+  // Relations
+  employees          Employee[]
+  properties         Property[]
+  channels           Channel[]
+  promotionChannels  PromotionChannel[]
+  settings           SystemSetting[]
+
+  @@map("merchants")
+}
+
+// User Management
+model Employee {
+  id          String         @id @default(cuid())
+  merchantId  String
+  name        String         
+  phone       String         @unique
+  email       String?         @unique
+  password    String         
+  role        EmployeeRole   @default(OPERATION)
+  status      UserStatus     @default(ACTIVE)
+  lastLogin   DateTime?      
+  createdAt   DateTime       @default(now()) 
+  updatedAt   DateTime       @updatedAt 
+
+  // Relations
+  merchant    Merchant       @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  contracts   Contract[]     @relation("ContractCreator")
+  tickets     MaintenanceTicket[]
+  logs        ActivityLog[]
+
+  @@map("employees")
+}
+
+// Property Management
+model Property {
+  id              String           @id @default(cuid())
+  merchantId      String
+  area            String           
+  community       String           
+  unitNumber      String            // e.g., "3-2-101"
+  type            String            // e.g., "2 Bed 1 Bath"
+  price           Float          (10, 2)
+  status          PropertyStatus   @default(VACANT)
+  description     String?          
+  floor           Int?
+  totalFloor      Int?
+  orientation     String?           // 朝向
+  buildingArea    Float?         (8, 2) // 建筑面积
+  usableArea      Float?         (8, 2) // 使用面积
+  images          Json             @default("[]") // URLs array
+  createdAt       DateTime         @default(now()) 
+  updatedAt       DateTime         @updatedAt 
+
+  // Relations
+  merchant        Merchant         @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  tenants         Tenant[]
+  contracts       Contract[]
+  assets          Asset[]
+  smartDevices    SmartDevice[]
+  tickets         MaintenanceTicket[]
+  bills           Bill[]
+
+  @@map("properties")
+}
+
+model Asset {
+  id            String   @id @default(cuid())
+  propertyId    String
+  name          String   
+  brand         String   
+  model         String?  
+  purchaseDate  DateTime 
+  warrantyEnd   DateTime 
+  status        String   @default("normal") // normal, damaged, replaced
+  purchaseCost  Float? (10, 2)
+  createdAt     DateTime @default(now()) 
+  updatedAt     DateTime @updatedAt 
+
+  // Relations
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("assets")
+}
+
+// Tenant Management
+model Tenant {
+  id              String             @id @default(cuid())
+  propertyId      String
+  name            String             
+  phone           String             
+  idCard          String             @unique 
+  emergencyContact String?           
+  emergencyPhone  String?            
+  entryDate       DateTime           
+  exitDate        DateTime?          
+  contractStatus  TenantContractStatus @default(ACTIVE)
+  source          TenantSource       @default(SELF)
+  channelId       String?
+  notes           String?            
+  createdAt       DateTime           @default(now()) 
+  updatedAt       DateTime           @updatedAt 
+
+  // Relations
+  property        Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  channel         Channel?           @relation(fields: [channelId], references: [id])
+  contracts       Contract[]
+  bills           Bill[]
+
+  @@map("tenants")
+}
+
+// Contract Management
+model Contract {
+  id              String           @id @default(cuid())
+  propertyId      String
+  tenantId        String
+  creatorId       String
+  tenantName      String           
+  propertyName    String           
+  status          ContractStatus   @default(PENDING)
+  startDate       DateTime         
+  endDate         DateTime         
+  rent            Float          (10, 2)
+  deposit         Float          (10, 2)
+  paymentMethod   String           @default("monthly") // monthly, quarterly
+  signStatus      Json?            // E-Sign details
+  pdfUrl          String?          
+  lastReminded    DateTime?        
+  createdAt       DateTime         @default(now()) 
+  updatedAt       DateTime         @updatedAt 
+
+  // Relations
+  property        Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  creator         Employee         @relation("ContractCreator", fields: [creatorId], references: [id])
+  bills           Bill[]
+
+  @@map("contracts")
+}
+
+// Finance Management
+model Bill {
+  id              String           @id @default(cuid())
+  contractId      String
+  propertyId      String
+  tenantName      String           
+  propertyUnit    String           
+  amount          Float          (10, 2)
+  type            BillType         @default(RENT)
+  dueDate         DateTime         
+  status          BillStatus       @default(UNPAID)
+  lateFeeAmount   Float?         (10, 2)
+  paymentId       String?          // linked transaction
+  description     String?          
+  createdAt       DateTime         @default(now()) 
+  updatedAt       DateTime         @updatedAt 
+
+  // Relations
+  contract        Contract         @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  property        Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  transaction     Transaction?     @relation(fields: [paymentId], references: [id])
+
+  @@map("bills")
+}
+
+model Transaction {
+  id          String             @id @default(cuid())
+  billId      String             @unique
+  amount      Float            (10, 2)
+  method      PaymentMethod
+  status      TransactionStatus  @default(PENDING)
+  paidAt      DateTime?          
+  payerName   String             
+  txnId       String?            @unique // 第三方交易号
+  description String?            
+  createdAt   DateTime           @default(now()) 
+  updatedAt   DateTime           @updatedAt 
+
+  // Relations
+  bill        Bill               @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+// Maintenance Management
+model MaintenanceTicket {
+  id            String               @id @default(cuid())
+  propertyId    String
+  assigneeId    String?
+  issue         String               
+  priority      TicketPriority       @default(NORMAL)
+  status        TicketStatus         @default(PENDING)
+  type          TicketType           @default(REPAIR)
+  images        Json                 @default("[]")
+  tenantReport  Boolean              @default(false)
+  resolvedAt    DateTime?            
+  resolution    String?              
+  createdAt     DateTime             @default(now()) 
+  updatedAt     DateTime             @updatedAt 
+
+  // Relations
+  property      Property             @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  assignee      Employee?            @relation(fields: [assigneeId], references: [id])
+
+  @@map("maintenance_tickets")
+}
+
+model MaintenanceStaff {
+  id            String           @id @default(cuid())
+  merchantId    String
+  name          String           
+  phone         String           
+  type          StaffType        @default(INTERNAL)
+  skills        Json             @default("[]") // skills array
+  area          Json             @default("[]") // service area array
+  rating        Float          @default(0) (2, 1)
+  acceptanceRate Float         @default(0) (5, 2)
+  status        UserStatus       @default(ACTIVE)
+  createdAt     DateTime         @default(now()) 
+  updatedAt     DateTime         @updatedAt 
+
+  @@map("maintenance_staff")
+}
+
+// Channel Management
+model Channel {
+  id              String           @id @default(cuid())
+  merchantId      String
+  name            String           
+  type            ChannelType      @default(COMPANY)
+  phone           String           
+  commissionRate  Float          @default(5.0) (3, 1) // percentage
+  totalReferrals  Int              @default(0)
+  totalCommission Float          @default(0) (12, 2)
+  status          ChannelStatus    @default(ACTIVE)
+  settlementMode  SettlementMode   @default(COMPANY)
+  adminName       String?          
+  adminPhone      String?          
+  bankName        String?          
+  accountName     String?          
+  accountNumber   String?          
+  createdAt       DateTime         @default(now()) 
+  updatedAt       DateTime         @updatedAt 
+
+  // Relations
+  merchant        Merchant         @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  tenants         Tenant[]
+  agents          ChannelAgent[]
+
+  @@map("channels")
+}
+
+model ChannelAgent {
+  id               String           @id @default(cuid())
+  channelId        String
+  name             String           
+  phone            String           
+  position         String           
+  totalDeals       Int              @default(0)
+  totalCommission  Float          @default(0) (12, 2)
+  status           UserStatus       @default(ACTIVE)
+  wechatBound      Boolean          @default(false)
+  autoPushVacancy  Boolean          @default(false)
+  role             ChannelRole     @default(AGENT)
+  createdAt        DateTime         @default(now()) 
+  updatedAt        DateTime         @updatedAt 
+
+  // Relations
+  channel          Channel          @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@map("channel_agents")
+}
+
+model PromotionChannel {
+  id          String               @id @default(cuid())
+  merchantId  String
+  platform    PromotionPlatform
+  name        String                // e.g. "58同城-北京"
+  accountName String               
+  status      ChannelConnectionStatus @default(DISCONNECTED)
+  lastSync    DateTime?            
+  managerId   String?
+  createdAt   DateTime             @default(now()) 
+  updatedAt   DateTime             @updatedAt 
+
+  // Relations
+  merchant    Merchant             @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("promotion_channels")
+}
+
+// Smart Device Management
+model SmartDevice {
+  id              String           @id @default(cuid())
+  propertyId      String
+  name            String            // e.g. "主卧门锁"
+  type            DeviceType       @default(LOCK)
+  brand           String           
+  model           String?          
+  status          DeviceStatus     @default(OFFLINE)
+  battery         Int?             // percentage 0-100
+  signalStrength  SignalStrength   @default(LOW)
+  lastSync        DateTime?        
+  reading         Float?         (10, 2) // for meters
+  unit            String?           // kWh, m³
+  deviceId        String           @unique // device identifier from vendor
+  secret          String?           // device secret/token
+  config          Json?            // device configuration
+  createdAt       DateTime         @default(now()) 
+  updatedAt       DateTime         @updatedAt 
+
+  // Relations
+  property        Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  logs            DeviceLog[]
+
+  @@map("smart_devices")
+}
+
+model DeviceLog {
+  id          String       @id @default(cuid())
+  deviceId    String
+  deviceName  String       
+  type        LogType      @default(INFO)
+  content     String       
+  operator    String?       // "Admin", "System", "Tenant"
+  timestamp   DateTime     @default(now()) 
+
+  // Relations
+  device      SmartDevice  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("device_logs")
+}
+
+// System Management
+model SystemSetting {
+  id          String   @id @default(cuid())
+  merchantId  String
+  key         String   
+  value       Json     
+  description String?  
+  createdAt   DateTime @default(now()) 
+  updatedAt   DateTime @updatedAt 
+
+  // Relations
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("system_settings")
+}
+
+model ActivityLog {
+  id          String       @id @default(cuid())
+  employeeId  String
+  action      String       
+  resource    String       
+  resourceId  String?
+  details     Json?        
+  ipAddress   String?
+  userAgent   String?
+  timestamp   DateTime     @default(now()) 
+
+  // Relations
+  employee    Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("activity_logs")
+}
+
+model PushMessage {
+  id          String           @id @default(cuid())
+  merchantId  String
+  title       String           
+  body        String           
+  type        MessageType      @default(SYSTEM)
+  target      Json             @default("[]") // ['internal', 'external']
+  propertyIds Json?            @default("[]")
+  isRead      Boolean          @default(false)
+  createdAt   DateTime         @default(now()) 
+
+  // Relations
+  merchant    Merchant         @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("push_messages")
+}
+
+// Enums
+enum Plan {
+  BASIC
+  PRO
+  FLAGSHIP
+}
+
+enum MerchantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum EmployeeRole {
+  ADMIN
+  OPERATION
+  FINANCE
+  MAINTENANCE
+  CLEANING
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum PropertyStatus {
+  OCCUPIED
+  VACANT
+  MAINTENANCE
+  DRAFT
+}
+
+enum TenantContractStatus {
+  ACTIVE
+  PENDING
+  EXPIRED
+}
+
+enum TenantSource {
+  SELF
+  CHANNEL
+}
+
+enum ContractStatus {
+  PENDING
+  SIGNING
+  ACTIVE
+  REJECTED
+  EXPIRED
+}
+
+enum BillType {
+  RENT
+  UTILITY
+  REPAIR
+  DEPOSIT
+  COMMISSION
+  LATE_FEE
+}
+
+enum BillStatus {
+  PAID
+  UNPAID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  WECHAT
+  ALIPAY
+  BANK_TRANSFER
+  CASH
+}
+
+enum TransactionStatus {
+  SUCCESS
+  FAILED
+  PENDING
+}
+
+enum TicketPriority {
+  URGENT
+  NORMAL
+}
+
+enum TicketStatus {
+  PENDING
+  ASSIGNED
+  COMPLETED
+}
+
+enum TicketType {
+  REPAIR
+  CLEAN
+}
+
+enum StaffType {
+  INTERNAL
+  EXTERNAL
+}
+
+enum ChannelType {
+  COMPANY
+  INDIVIDUAL
+}
+
+enum ChannelStatus {
+  ACTIVE
+  BLACKLISTED
+}
+
+enum SettlementMode {
+  COMPANY
+  AGENT
+}
+
+enum ChannelRole {
+  ADMIN
+  AGENT
+}
+
+enum PromotionPlatform {
+  TONGCHENG_58
+  ANJUKE
+  XHS
+  XIANYU
+  GAODE
+}
+
+enum ChannelConnectionStatus {
+  CONNECTED
+  EXPIRED
+  DISCONNECTED
+}
+
+enum DeviceType {
+  LOCK
+  METER_ELEC
+  METER_WATER
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+}
+
+enum SignalStrength {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum LogType {
+  ALERT
+  INFO
+  COMMAND
+}
+
+enum MessageType {
+  VACANCY
+  POLICY
+  SYSTEM
+}

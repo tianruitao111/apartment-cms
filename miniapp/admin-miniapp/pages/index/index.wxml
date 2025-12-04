@@ -1,0 +1,98 @@
+<!-- pages/index/index.wxml -->
+<view class="index-container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <image class="avatar" src="{{userInfo?.avatar || '../../images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-details">
+        <view class="welcome-text">您好，{{userInfo?.realName || '管理员'}}</view>
+        <view class="role-text">角色：{{userInfo?.roleName || '超级管理员'}}</view>
+      </view>
+    </view>
+    <view class="notification" bindtap="navigateToNotifications">
+      <image class="bell-icon" src="../../images/bell.png"></image>
+    </view>
+  </view>
+
+  <!-- 数据统计卡片 -->
+  <view class="stats-container">
+    <view class="stat-card" bindtap="navigateToProperties">
+      <view class="stat-icon">
+        <image src="../../images/property.png"></image>
+      </view>
+      <view class="stat-content">
+        <view class="stat-number">{{statistics.totalProperties}}</view>
+        <view class="stat-label">房源总数</view>
+      </view>
+    </view>
+    <view class="stat-card" bindtap="navigateToTenants">
+      <view class="stat-icon">
+        <image src="../../images/tenant.png"></image>
+      </view>
+      <view class="stat-content">
+        <view class="stat-number">{{statistics.totalTenants}}</view>
+        <view class="stat-label">租客总数</view>
+      </view>
+    </view>
+    <view class="stat-card" bindtap="navigateToMaintenance">
+      <view class="stat-icon">
+        <image src="../../images/maintenance.png"></image>
+      </view>
+      <view class="stat-content">
+        <view class="stat-number">{{statistics.pendingMaintenance}}</view>
+        <view class="stat-label">待处理维修</view>
+      </view>
+    </view>
+    <view class="stat-card" bindtap="navigateToBills">
+      <view class="stat-icon">
+        <image src="../../images/bill.png"></image>
+      </view>
+      <view class="stat-content">
+        <view class="stat-number">{{statistics.upcomingBills}}</view>
+        <view class="stat-label">待收账单</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-actions">
+    <view class="section-title">快捷操作</view>
+    <view class="action-grid">
+      <view 
+        class="action-item" 
+        wx:for="{{quickActions}}" 
+        wx:key="id"
+        bindtap="handleQuickAction"
+        data-url="{{item.url}}"
+      >
+        <view class="action-icon">
+          <image src="{{item.icon}}"></image>
+        </view>
+        <view class="action-name">{{item.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近活动 -->
+  <view class="recent-activities">
+    <view class="section-title">最近活动</view>
+    <view class="activity-list">
+      <view class="activity-item" wx:if="{{recentActivities.length > 0}}" wx:for="{{recentActivities}}" wx:key="id">
+        <view class="activity-icon"></view>
+        <view class="activity-content">
+          <view class="activity-text">{{item.description}}</view>
+          <view class="activity-time">{{item.createTime}}</view>
+        </view>
+      </view>
+      <view class="no-data" wx:else>
+        暂无活动记录
+      </view>
+    </view>
+  </view>
+
+  <!-- 查看更多统计 -->
+  <view class="view-more" bindtap="navigateToStatistics">
+    查看详细数据统计
+    <image src="../../images/arrow-right.png"></image>
+  </view>
+</view>

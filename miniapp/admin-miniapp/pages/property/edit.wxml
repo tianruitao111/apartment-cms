@@ -1,0 +1,243 @@
+<view class="property-edit-container">
+  <!-- 页面标题和返回按钮 -->
+  <view class="header">
+    <view class="back-button" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="page-title">{{isEditMode ? '编辑房源' : '新增房源'}}</text>
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 表单内容 -->
+  <view wx:elif="{{!loading}}" class="form-container">
+    <scroll-view scroll-y="true" class="form-scroll">
+      <!-- 基本信息 -->
+      <view class="section">
+        <text class="section-title">基本信息</text>
+        
+        <view class="input-group">
+          <text class="label">房源名称 <text class="required">*</text></text>
+          <input 
+            type="text" 
+            placeholder="请输入房源名称"
+            value="{{propertyForm.name}}"
+            bindinput="onInput"
+            data-field="name"
+            class="input"
+          />
+        </view>
+
+        <view class="input-group">
+          <text class="label">房源地址 <text class="required">*</text></text>
+          <input 
+            type="text" 
+            placeholder="请输入房源详细地址"
+            value="{{propertyForm.address}}"
+            bindinput="onInput"
+            data-field="address"
+            class="input"
+          />
+        </view>
+
+        <view class="input-row">
+          <view class="input-group half">
+            <text class="label">面积(㎡) <text class="required">*</text></text>
+            <input 
+              type="number" 
+              placeholder="0"
+              value="{{propertyForm.area}}"
+              bindinput="onInput"
+              data-field="area"
+              class="input"
+            />
+          </view>
+          
+          <view class="input-group half">
+            <text class="label">房间数</text>
+            <input 
+              type="number" 
+              placeholder="1"
+              value="{{propertyForm.roomCount}}"
+              bindinput="onInput"
+              data-field="roomCount"
+              class="input"
+            />
+          </view>
+        </view>
+
+        <view class="input-row">
+          <view class="input-group half">
+            <text class="label">所在楼层</text>
+            <input 
+              type="number" 
+              placeholder="1"
+              value="{{propertyForm.floor}}"
+              bindinput="onInput"
+              data-field="floor"
+              class="input"
+            />
+          </view>
+          
+          <view class="input-group half">
+            <text class="label">总楼层数</text>
+            <input 
+              type="number" 
+              placeholder="1"
+              value="{{propertyForm.totalFloors}}"
+              bindinput="onInput"
+              data-field="totalFloors"
+              class="input"
+            />
+          </view>
+        </view>
+
+        <view class="input-row">
+          <view class="input-group half">
+            <text class="label">租金(元/月) <text class="required">*</text></text>
+            <input 
+              type="number" 
+              placeholder="0"
+              value="{{propertyForm.rentalPrice}}"
+              bindinput="onInput"
+              data-field="rentalPrice"
+              class="input"
+            />
+          </view>
+          
+          <view class="input-group half">
+            <text class="label">押金(元)</text>
+            <input 
+              type="number" 
+              placeholder="0"
+              value="{{propertyForm.deposit}}"
+              bindinput="onInput"
+              data-field="deposit"
+              class="input"
+            />
+          </view>
+        </view>
+
+        <view class="input-group">
+          <text class="label">房源类型</text>
+          <view class="select-options">
+            <view 
+              wx:for="{{propertyTypes}}" 
+              wx:key="value"
+              class="option {{propertyForm.propertyType === item.value ? 'selected' : ''}}"
+              data-value="{{item.value}}"
+              bindtap="selectPropertyType"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+
+        <view class="input-group">
+          <text class="label">状态</text>
+          <view class="select-options">
+            <view 
+              wx:for="{{statusOptions}}" 
+              wx:key="value"
+              class="option {{propertyForm.status === item.value ? 'selected' : ''}}"
+              data-value="{{item.value}}"
+              bindtap="selectStatus"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 房源设施 -->
+      <view class="section">
+        <text class="section-title">配套设施</text>
+        
+        <view class="facilities-preview" bindtap="openFacilitiesSelector">
+          <view class="facility-tag" wx:for="{{propertyForm.facilities}}" wx:key="index">
+            {{item}}
+          </view>
+          <view class="add-facilities-btn" wx:if="{{propertyForm.facilities.length === 0}}">
+            <text>+ 点击选择设施</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 房源图片 -->
+      <view class="section">
+        <text class="section-title">房源图片</text>
+        
+        <view class="image-uploader">
+          <view class="image-list">
+            <view class="image-item" wx:for="{{propertyForm.images}}" wx:key="index">
+              <image src="{{item}}" mode="aspectFill" class="preview-image" bindtap="previewImage" data-index="{{index}}"/>
+              <view class="delete-icon" bindtap="removeImage" data-index="{{index}}">×</view>
+            </view>
+            <view class="upload-btn" wx:if="{{propertyForm.images.length < 9}}" bindtap="uploadImage">
+              <text class="upload-icon">+</text>
+              <text class="upload-text">{{propertyForm.images.length}}/9</text>
+            </view>
+          </view>
+          <text class="upload-hint">最多上传9张图片</text>
+        </view>
+      </view>
+
+      <!-- 房源描述 -->
+      <view class="section">
+        <text class="section-title">房源描述</text>
+        
+        <textarea 
+          placeholder="请输入房源详细描述"
+          value="{{propertyForm.description}}"
+          bindinput="onInput"
+          data-field="description"
+          class="textarea"
+          rows="4"
+          maxlength="500"
+        />
+        <text class="textarea-count">{{propertyForm.description.length}}/500</text>
+      </view>
+    </scroll-view>
+
+    <!-- 保存按钮 -->
+    <view class="bottom-actions">
+      <button 
+        type="primary" 
+        class="save-button" 
+        bindtap="saveProperty"
+        loading="{{saving}}"
+        disabled="{{saving}}"
+      >
+        {{isEditMode ? '保存修改' : '添加房源'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 设施选择器弹窗 -->
+  <view class="facilities-selector" wx:if="{{showFacilitiesSelector}}">
+    <view class="selector-overlay" bindtap="closeFacilitiesSelector"></view>
+    <view class="selector-content">
+      <view class="selector-header">
+        <text class="cancel-btn" bindtap="closeFacilitiesSelector">取消</text>
+        <text class="selector-title">选择设施</text>
+        <text class="confirm-btn" bindtap="closeFacilitiesSelector">确定</text>
+      </view>
+      
+      <view class="facilities-options">
+        <view 
+          wx:for="{{facilitiesOptions}}" 
+          wx:key="index"
+          class="facility-option {{propertyForm.facilities.indexOf(item) > -1 ? 'selected' : ''}}"
+          data-facility="{{item}}"
+          bindtap="toggleFacility"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

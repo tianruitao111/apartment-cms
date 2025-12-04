@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # Apartment Manager Backend
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apartment-manager-backend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:./app/data/production.db
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - app_data:/app/data
+      - uploads_data:/app/uploads
+      - logs_data:/app/logs
+    depends_on:
+      - redis
+    networks:
+      - apartment-network
+    healthcheck:
+      test: ["CMD", "node", "dist/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: apartment-manager-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - apartment-network
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: apartment-manager-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - uploads_data:/var/www/uploads:ro
+    depends_on:
+      - app
+    networks:
+      - apartment-network
+
+volumes:
+  app_data:
+    driver: local
+  uploads_data:
+    driver: local
+  logs_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  apartment-network:
+    driver: bridge

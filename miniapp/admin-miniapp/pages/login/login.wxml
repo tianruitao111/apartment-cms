@@ -1,0 +1,92 @@
+<!-- pages/login/login.wxml -->
+<view class="login-container">
+  <view class="logo-container">
+    <image class="logo" src="../../images/logo.png" mode="aspectFit"></image>
+    <view class="title">公寓管家管理端</view>
+  </view>
+  
+  <!-- 登录方式切换 -->
+  <view class="login-type-tabs">
+    <view 
+      class="tab {{loginType === 'credentials' ? 'active' : ''}}" 
+      data-type="credentials"
+      bindtap="switchLoginType"
+    >
+      账号密码登录
+    </view>
+    <view 
+      class="tab {{loginType === 'wechat' ? 'active' : ''}}" 
+      data-type="wechat"
+      bindtap="switchLoginType"
+    >
+      微信一键登录
+    </view>
+  </view>
+  
+  <view class="form-container">
+    <!-- 错误提示 -->
+    <view class="error-message" wx:if="{{errorMsg}}" bindtap="clearError">{{errorMsg}}</view>
+    
+    <!-- 账号密码登录表单 -->
+    <view wx:if="{{loginType === 'credentials' || loginType === undefined}}">
+      <!-- 用户名输入框 -->
+      <view class="input-group">
+        <image class="input-icon" src="../../images/user-icon.png"></image>
+        <input 
+          type="text" 
+          placeholder="请输入用户名" 
+          value="{{username}}"
+          bindinput="onInput"
+          data-field="username"
+          class="form-input"
+          confirm-type="next"
+          auto-complete="username"
+        />
+      </view>
+      
+      <!-- 密码输入框 -->
+      <view class="input-group">
+        <image class="input-icon" src="../../images/password-icon.png"></image>
+        <view class="password-input-wrapper">
+          <input 
+            type="{{showPassword ? 'text' : 'password'}}" 
+            placeholder="请输入密码" 
+            value="{{password}}"
+            bindinput="onInput"
+            data-field="password"
+            class="form-input"
+            confirm-type="done"
+            bindconfirm="handleLogin"
+          />
+          <view class="toggle-password" bindtap="togglePasswordVisibility">
+            <text>{{showPassword ? '隐藏' : '显示'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 微信登录提示 -->
+    <view wx:elif="{{loginType === 'wechat'}}" class="wechat-login-tip">
+      <view class="wechat-icon"></view>
+      <text class="wechat-text">请确认授权使用微信账号登录</text>
+    </view>
+    
+    <!-- 登录按钮 -->
+    <button 
+      class="login-btn" 
+      type="primary" 
+      bindtap="handleLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      {{loginType === 'wechat' ? '微信一键登录' : '登录'}}
+    </button>
+    
+    <!-- 忘记密码 -->
+    <view class="forgot-password" bindtap="forgetPassword" wx:if="{{loginType === 'credentials' || loginType === undefined}}">忘记密码？</view>
+  </view>
+  
+  <view class="version-info">
+    <text>版本 1.0.0</text>
+  </view>
+</view>

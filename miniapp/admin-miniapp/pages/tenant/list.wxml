@@ -1,0 +1,120 @@
+<view class="tenant-list-container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">租客管理</text>
+    <view class="header-actions">
+      <button type="primary" size="mini" bindtap="addTenant" class="add-button">
+        <text class="add-icon">+</text>
+        <text>新增</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 搜索和筛选栏 -->
+  <view class="search-filter-bar">
+    <view class="search-box">
+      <icon class="search-icon" type="search" size="16"></icon>
+      <input 
+        type="text" 
+        placeholder="搜索租客姓名或手机号" 
+        value="{{searchQuery}}"
+        bindinput="onSearch"
+        class="search-input"
+      />
+      <text class="clear-icon" wx:if="{{searchQuery}}" bindtap="onClearSearch">×</text>
+    </view>
+  </view>
+
+  <!-- 状态筛选标签 -->
+  <view class="status-filters">
+    <view 
+      class="filter-tag {{statusFilter === 'all' ? 'active' : ''}}" 
+      data-status="all"
+      bindtap="onStatusFilter"
+    >
+      全部
+    </view>
+    <view 
+      class="filter-tag {{statusFilter === 'active' ? 'active' : ''}}" 
+      data-status="active"
+      bindtap="onStatusFilter"
+    >
+      活跃租客
+    </view>
+    <view 
+      class="filter-tag {{statusFilter === 'inactive' ? 'active' : ''}}" 
+      data-status="inactive"
+      bindtap="onStatusFilter"
+    >
+      非活跃租客
+    </view>
+  </view>
+
+  <!-- 租客列表 -->
+  <view class="tenant-list">
+    <view wx:if="{{loading && tenants.length === 0}}" class="loading-container">
+      <text class="loading-text">加载中...</text>
+    </view>
+    
+    <view wx:elif="{{!loading && tenants.length === 0}}" class="empty-container">
+      <icon type="warn" size="50" color="#ccc"></icon>
+      <text class="empty-text">暂无租客数据</text>
+      <button type="primary" size="mini" bindtap="addTenant">添加租客</button>
+    </view>
+    
+    <view wx:else class="list-content">
+      <view 
+        wx:for="{{tenants}}" 
+        wx:key="id" 
+        class="tenant-item" 
+        data-id="{{item.id}}"
+        bindtap="viewTenantDetail"
+      >
+        <!-- 租客头像和基本信息 -->
+        <view class="tenant-info">
+          <view class="avatar-container">
+            <image 
+              wx:if="{{item.avatar}}" 
+              src="{{item.avatar}}" 
+              mode="aspectFill" 
+              class="avatar"
+            />
+            <view wx:else class="avatar-placeholder">
+              {{item.name.charAt(0)}}
+            </view>
+          </view>
+          
+          <view class="basic-info">
+            <view class="name-row">
+              <text class="tenant-name">{{item.name}}</text>
+              <view class="status-badge {{item.status}}">
+                {{item.status === 'active' ? '活跃' : '非活跃'}}
+              </view>
+            </view>
+            
+            <text class="phone-number">{{item.phone}}</text>
+            <text class="join-date">加入时间: {{item.joinDate}}</text>
+          </view>
+        </view>
+        
+        <!-- 当前租住房源信息 -->
+        <view wx:if="{{item.currentProperty}}" class="property-info">
+          <text class="property-label">当前租住:</text>
+          <text class="property-name">{{item.currentProperty}}</text>
+        </view>
+        
+        <!-- 进入详情的箭头 -->
+        <view class="arrow-icon">→</view>
+      </view>
+      
+      <!-- 加载更多提示 -->
+      <view wx:if="{{loading && tenants.length > 0}}" class="load-more">
+        <text>加载中...</text>
+      </view>
+      
+      <view wx:if="{{!hasMore && tenants.length > 0}}" class="no-more">
+        <text>没有更多数据了</text>
+      </view>
+    </view>
+  </view>
+</view>

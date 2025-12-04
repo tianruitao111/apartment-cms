@@ -1,0 +1,448 @@
+/* pages/property/detail.wxss */
+
+.property-detail-container {
+  padding-bottom: 80rpx;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.loading-text {
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+  gap: 30rpx;
+}
+
+.error-text {
+  color: #e64340;
+  font-size: 28rpx;
+}
+
+.retry-button {
+  background-color: #1aad19;
+  color: white;
+  border-radius: 8rpx;
+  padding: 12rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 返回按钮 */
+.back-button {
+  position: fixed;
+  top: 40rpx;
+  left: 30rpx;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.3);
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-icon {
+  color: white;
+  font-size: 40rpx;
+}
+
+/* 图片轮播 */
+.image-carousel {
+  width: 100%;
+  height: 400rpx;
+  position: relative;
+}
+
+.image-item {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.property-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 房源头部信息 */
+.property-header {
+  padding: 30rpx;
+  background-color: white;
+  margin-bottom: 20rpx;
+}
+
+.name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.property-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  flex: 1;
+}
+
+.status-badge {
+  background-color: #e6f7ff;
+  color: #1890ff;
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  margin-left: 20rpx;
+}
+
+.status-text {
+  font-size: 22rpx;
+}
+
+.property-address {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.price-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.rental-price {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #e64340;
+}
+
+.deposit {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 标签页 */
+.tabs {
+  display: flex;
+  background-color: white;
+  margin-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 28rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+}
+
+.tab.active {
+  color: #1aad19;
+  font-weight: bold;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 6rpx;
+  background-color: #1aad19;
+  border-radius: 3rpx;
+}
+
+/* 标签内容 */
+.tab-content {
+  background-color: white;
+  padding: 30rpx;
+  min-height: 400rpx;
+}
+
+/* 信息部分 */
+.info-section {
+  margin-bottom: 40rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.info-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 设施部分 */
+.facilities-section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.facilities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.facility-item {
+  background-color: #f5f5f5;
+  padding: 12rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 描述部分 */
+.description-section {
+  margin-bottom: 40rpx;
+}
+
+.description-text {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* 租客部分 */
+.tenant-section {
+  margin-bottom: 40rpx;
+}
+
+.tenant-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.tenant-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.tenant-actions {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.phone-button {
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 50%;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.phone-icon {
+  font-size: 30rpx;
+}
+
+.arrow {
+  font-size: 36rpx;
+  color: #999;
+}
+
+.no-tenant {
+  padding: 40rpx 0;
+  text-align: center;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 合同部分 */
+.contract-card {
+  background-color: #f8f8f8;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.contract-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.contract-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.contract-status {
+  font-size: 24rpx;
+  color: #1890ff;
+  background-color: #e6f7ff;
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.contract-body {
+  margin-bottom: 20rpx;
+}
+
+.contract-info {
+  margin-bottom: 16rpx;
+}
+
+.contract-footer {
+  text-align: center;
+}
+
+.view-contract-btn {
+  background-color: #1aad19;
+  color: white;
+  border-radius: 8rpx;
+  padding: 12rpx 40rpx;
+  font-size: 26rpx;
+}
+
+/* 维修记录部分 */
+.maintenance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.maintenance-item {
+  background-color: #f8f8f8;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.maintenance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.maintenance-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  flex: 1;
+}
+
+.maintenance-status {
+  font-size: 24rpx;
+  color: #52c41a;
+  background-color: #f6ffed;
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+  margin-left: 20rpx;
+}
+
+.maintenance-time {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 16rpx;
+}
+
+.view-maintenance-btn {
+  background-color: #1aad19;
+  color: white;
+  border-radius: 8rpx;
+  padding: 10rpx 30rpx;
+  font-size: 24rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60rpx 0;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 30rpx;
+}
+
+.add-btn {
+  background-color: #1aad19;
+  color: white;
+  border-radius: 8rpx;
+  padding: 12rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 底部操作栏 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: white;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+  display: flex;
+  gap: 20rpx;
+}
+
+.edit-button {
+  flex: 1;
+  background-color: #1aad19;
+  color: white;
+  border-radius: 8rpx;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+}
+
+/* 响应式设计 */
+@media screen and (min-width: 768px) {
+  .property-detail-container {
+    max-width: 800rpx;
+    margin: 0 auto;
+  }
+}

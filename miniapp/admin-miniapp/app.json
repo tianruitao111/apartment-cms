@@ -1,0 +1,88 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/property/list",
+    "pages/property/detail",
+    "pages/property/edit",
+    "pages/tenant/list",
+    "pages/tenant/detail",
+    "pages/contract/list",
+    "pages/contract/detail",
+    "pages/maintenance/list",
+    "pages/maintenance/detail",
+    "pages/finance/bill-list",
+    "pages/finance/payment",
+    "pages/statistics/dashboard",
+    "pages/notification/list",
+    "pages/user/profile"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1989fa",
+    "navigationBarTitleText": "公寓管家",
+    "navigationBarTextStyle": "white",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#969799",
+    "selectedColor": "#1989fa",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/property/list",
+        "text": "房源",
+        "iconPath": "images/property.png",
+        "selectedIconPath": "images/property-active.png"
+      },
+      {
+        "pagePath": "pages/tenant/list",
+        "text": "租客",
+        "iconPath": "images/tenant.png",
+        "selectedIconPath": "images/tenant-active.png"
+      },
+      {
+        "pagePath": "pages/finance/bill-list",
+        "text": "财务",
+        "iconPath": "images/finance.png",
+        "selectedIconPath": "images/finance-active.png"
+      },
+      {
+        "pagePath": "pages/user/profile",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user-active.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "van-button": "@vant/weapp/button/index",
+    "van-cell": "@vant/weapp/cell/index",
+    "van-cell-group": "@vant/weapp/cell-group/index",
+    "van-card": "@vant/weapp/card/index",
+    "van-tabbar": "@vant/weapp/tabbar/index",
+    "van-tabbar-item": "@vant/weapp/tabbar-item/index",
+    "van-tabs": "@vant/weapp/tabs/index",
+    "van-tab": "@vant/weapp/tab/index",
+    "van-list": "@vant/weapp/list/index",
+    "van-picker": "@vant/weapp/picker/index",
+    "van-field": "@vant/weapp/field/index",
+    "van-dialog": "@vant/weapp/dialog/index",
+    "van-toast": "@vant/weapp/toast/index"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "您的位置信息将用于房源位置展示"
+    },
+    "scope.camera": {
+      "desc": "您的相机将用于扫描二维码和拍摄照片"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "tenant-miniapp",
+  "version": "1.0.0",
+  "description": "公寓管家租客端小程序",
+  "main": "app.js",
+  "scripts": {
+    "dev": "echo '请使用微信开发者工具打开项目'",
+    "build": "echo '请使用微信开发者工具上传代码'"
+  },
+  "keywords": [
+    "miniprogram",
+    "wechat",
+    "apartment",
+    "rental"
+  ],
+  "author": "Apartment Management Team",
+  "license": "MIT",
+  "dependencies": {
+    "@vant/weapp": "^1.11.3"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^3.12.0",
+    "typescript": "^5.2.2"
+  }
+}

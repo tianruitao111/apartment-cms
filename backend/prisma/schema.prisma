@@ -1,0 +1,474 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum PropertyStatus {
+  occupied
+  vacant
+  maintenance
+  draft
+}
+
+enum ContractStatus {
+  pending
+  signing
+  active
+  rejected
+  expired
+}
+
+enum SignStep {
+  sent
+  viewed
+  signed_tenant
+  sealed
+  complete
+}
+
+enum BillType {
+  Rent
+  Utility
+  Repair
+  Deposit
+  Commission
+  LateFee
+}
+
+enum BillStatus {
+  paid
+  unpaid
+  overdue
+}
+
+enum TransactionMethod {
+  wechat
+  alipay
+  bank_transfer
+  cash
+}
+
+enum TransactionStatus {
+  success
+  failed
+  pending
+}
+
+enum TicketPriority {
+  urgent
+  normal
+}
+
+enum TicketStatus {
+  pending
+  assigned
+  completed
+}
+
+enum TicketType {
+  repair
+  clean
+}
+
+enum StaffType {
+  internal
+  external
+}
+
+enum EmployeePosition {
+  admin
+  operation
+  finance
+  maintenance
+  cleaning
+}
+
+enum EmployeeStatus {
+  active
+  disabled
+}
+
+enum ChannelType {
+  company
+  individual
+}
+
+enum ChannelStatus {
+  active
+  blacklisted
+}
+
+enum SettlementMode {
+  company
+  agent
+}
+
+enum ChannelAgentStatus {
+  active
+  inactive
+}
+
+enum ChannelAgentRole {
+  admin
+  agent
+}
+
+enum PromotionPlatform {
+  Platform58
+  anjuke
+  xhs
+  xianyu
+  gaode
+}
+
+enum PromotionStatus {
+  connected
+  expired
+  disconnected
+}
+
+enum MessageType {
+  vacancy
+  policy
+  system
+}
+
+enum MessageTarget {
+  internal
+  external
+}
+
+enum DeviceType {
+  lock
+  meter_elec
+  meter_water
+}
+
+enum DeviceStatus {
+  online
+  offline
+}
+
+enum SignalStrength {
+  high
+  medium
+  low
+}
+
+enum DeviceLogType {
+  alert
+  info
+  command
+}
+
+enum PlanType {
+  basic
+  pro
+  flagship
+}
+
+enum MerchantStatus {
+  active
+  suspended
+}
+
+// Models
+
+model Property {
+  id          String        @id @default(cuid())
+  area        String
+  community   String
+  unitNumber  String
+  type        String
+  price       Float
+  status      PropertyStatus
+  images      String[]
+  assets      Asset[]
+  tenants     Tenant[]      @relation("PropertyTenants")
+  contracts   Contract[]    @relation("PropertyContracts")
+  smartDevices SmartDevice[] @relation("PropertyDevices")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Asset {
+  id            String    @id @default(cuid())
+  name          String
+  brand         String
+  purchaseDate  DateTime
+  warrantyEnd   DateTime
+  propertyId    String
+  property      Property  @relation(fields: [propertyId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Tenant {
+  id             String     @id @default(cuid())
+  name           String
+  phone          String
+  idCard         String
+  propertyId     String
+  property       Property   @relation("PropertyTenants", fields: [propertyId], references: [id])
+  entryDate      DateTime
+  contractStatus String
+  source         String?
+  channelId      String?
+  channel        Channel?   @relation(fields: [channelId], references: [id])
+  contracts      Contract[] @relation("TenantContracts")
+  bills          Bill[]     @relation("TenantBills")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Contract {
+  id           String        @id @default(cuid())
+  tenantName   String
+  propertyName String
+  status       ContractStatus
+  signStep     SignStep?
+  tenantSignTime DateTime?
+  sealTime     DateTime?
+  pdfUrl       String?
+  startDate    DateTime
+  endDate      DateTime
+  lastReminded DateTime?
+  tenantId     String
+  tenant       Tenant       @relation("TenantContracts", fields: [tenantId], references: [id])
+  propertyId   String
+  property     Property     @relation("PropertyContracts", fields: [propertyId], references: [id])
+  bills        Bill[]       @relation("ContractBills")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Bill {
+  id            String          @id @default(cuid())
+  tenantName    String
+  propertyUnit  String
+  amount        Float
+  type          BillType
+  dueDate       DateTime
+  status        BillStatus
+  lateFeeAmount Float?
+  tenantId      String
+  tenant        Tenant         @relation("TenantBills", fields: [tenantId], references: [id])
+  contractId    String
+  contract      Contract       @relation("ContractBills", fields: [contractId], references: [id])
+  transactions  Transaction[]  @relation("BillTransactions")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Transaction {
+  id         String             @id @default(cuid())
+  billId     String
+  bill       Bill               @relation("BillTransactions", fields: [billId], references: [id])
+  amount     Float
+  method     TransactionMethod
+  status     TransactionStatus
+  paidAt     DateTime
+  payerName  String
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+}
+
+model Ticket {
+  id          String             @id @default(cuid())
+  propertyUnit String
+  issue       String
+  priority    TicketPriority
+  status      TicketStatus
+  type        TicketType?
+  staffId     String?
+  staff       MaintenanceStaff?  @relation(fields: [staffId], references: [id])
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model MaintenanceStaff {
+  id              String    @id @default(cuid())
+  name            String
+  phone           String
+  type            StaffType
+  skills          String[]
+  area            String[]
+  rating          Float
+  acceptanceRate  Float
+  tickets         Ticket[]  @relation
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Employee {
+  id         String          @id @default(cuid())
+  name       String
+  phone      String
+  email      String?
+  password   String?
+  position   EmployeePosition
+  status     EmployeeStatus
+  lastLogin  DateTime?
+  merchantId String?
+  openid     String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  merchant   Merchant?       @relation(fields: [merchantId], references: [id])
+  employeeRoles EmployeeRole[]
+}
+
+model Channel {
+  id                  String          @id @default(cuid())
+  name                String
+  type                ChannelType
+  phone               String
+  commissionRate      Float
+  totalReferrals      Int
+  totalCommissionPaid Float
+  status              ChannelStatus
+  settlementMode      SettlementMode
+  adminName           String?
+  adminPhone          String?
+  bankName            String?
+  accountName         String?
+  accountNumber       String?
+  tenants             Tenant[]       @relation
+  agents              ChannelAgent[] @relation("ChannelAgents")
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+}
+
+model ChannelAgent {
+  id               String          @id @default(cuid())
+  channelId        String
+  channel          Channel         @relation("ChannelAgents", fields: [channelId], references: [id])
+  name             String
+  phone            String
+  position         String
+  totalDeals       Int
+  status           ChannelAgentStatus
+  wechatBound      Boolean?
+  autoPushVacancy  Boolean?
+  role             ChannelAgentRole
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model PromotionChannel {
+  id          String            @id @default(cuid())
+  platform    PromotionPlatform
+  name        String
+  accountName String
+  status      PromotionStatus
+  lastSync    DateTime?
+  managerId   String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model PushMessage {
+  id           String           @id @default(cuid())
+  title        String
+  body         String
+  type         MessageType
+  target       MessageTarget[]
+  propertyIds  String[]
+  isRead       Boolean?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model SmartDevice {
+  id             String       @id @default(cuid())
+  propertyId     String
+  property       Property     @relation("PropertyDevices", fields: [propertyId], references: [id])
+  name           String
+  type           DeviceType
+  brand          String
+  status         DeviceStatus
+  battery        Float?
+  signalStrength SignalStrength
+  lastSync       DateTime
+  reading        Float?
+  logs           DeviceLog[]  @relation("DeviceLogs")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model DeviceLog {
+  id          String       @id @default(cuid())
+  deviceId    String
+  device      SmartDevice  @relation("DeviceLogs", fields: [deviceId], references: [id])
+  deviceName  String
+  type        DeviceLogType
+  content     String
+  operator    String?
+  timestamp   DateTime
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Merchant {
+  id             String   @id @default(cuid())
+  name           String
+  plan           PlanType
+  expiryDate     DateTime
+  propertyLimit  Int
+  propertyCount  Int
+  status         MerchantStatus
+  enableMarketing Boolean
+  enableFinanceAdvanced Boolean
+  enableChannelsExternal Boolean
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// RBAC Models
+model Role {
+  id          String          @id @default(cuid())
+  name        String          @unique
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  employeeRoles EmployeeRole[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id          String          @id @default(cuid())
+  name        String          @unique
+  code        String          @unique
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  rolePermissions RolePermission[]
+}
+
+model EmployeeRole {
+  id          String        @id @default(cuid())
+  employeeId  String
+  employee    Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  roleId      String
+  role        Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  @@unique([employeeId, roleId])
+}
+
+model RolePermission {
+  id          String        @id @default(cuid())
+  roleId      String
+  role        Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission  Permission    @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  @@unique([roleId, permissionId])
+}
